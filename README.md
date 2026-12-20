@@ -130,6 +130,12 @@ $$\text{LCOE} = \frac{\text{NPC}}{E_{\text{served,annual}} \cdot \text{PVF}(r, N
 
 ---
 
+## Benchmarks & Validation
+
+See [docs/benchmarks.md](docs/benchmarks.md) for detailed validation cases across `industrial_camp`, `telecom_base`, and `commercial_facility` archetypes showing fuel burn, CO2 emission reduction, and LCOE benchmarks compared against diesel-only baselines.
+
+---
+
 ## License
 
 MIT License © 2026 [changrui9-png](https://github.com/changrui9-png)
