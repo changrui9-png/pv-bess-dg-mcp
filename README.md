@@ -49,6 +49,15 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+### Docker
+
+Build a minimal container and run the stdio MCP server:
+
+```bash
+docker build -t pv-bess-dg-mcp .
+docker run --rm -i pv-bess-dg-mcp
+```
+
 ---
 
 ## Quick Start

@@ -7,12 +7,18 @@ import json
 import math
 from pathlib import Path
 from typing import Any
+from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from pv_bess_dg_mcp import __version__
 from pv_bess_dg_mcp.models import HOURS_PER_YEAR
 
 PVGIS_SERIESCALC_URL = "https://re.jrc.ec.europa.eu/api/v5_2/seriescalc"
+
+
+class PVGISUnavailableError(RuntimeError):
+    """Raised when PVGIS cannot be reached or returns an unusable response."""
 
 
 def fetch_pvgis_hourly_pv(
@@ -37,6 +43,12 @@ def fetch_pvgis_hourly_pv(
         raise ValueError(f"peakpower_kw must be > 0, got {peakpower_kw}.")
     if not (0.0 <= loss_pct < 100.0):
         raise ValueError(f"loss_pct must be within [0, 100), got {loss_pct}.")
+    if endyear < startyear:
+        raise ValueError(
+            f"endyear ({endyear}) must be greater than or equal to startyear ({startyear})."
+        )
+    if timeout_sec <= 0.0:
+        raise ValueError(f"timeout_sec must be > 0, got {timeout_sec}.")
 
     params = urlencode(
         {
@@ -52,15 +64,28 @@ def fetch_pvgis_hourly_pv(
         }
     )
     url = f"{PVGIS_SERIESCALC_URL}?{params}"
-    req = Request(url, headers={"User-Agent": "pv-bess-dg-mcp/0.1.0"})
+    req = Request(url, headers={"User-Agent": f"pv-bess-dg-mcp/{__version__}"})
 
-    with urlopen(req, timeout=timeout_sec) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urlopen(req, timeout=timeout_sec) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except (TimeoutError, URLError) as exc:
+        raise PVGISUnavailableError(
+            f"PVGIS request timed out or failed after {timeout_sec:g}s "
+            f"(lat={lat}, lon={lon}). Check network access to {PVGIS_SERIESCALC_URL}."
+        ) from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise PVGISUnavailableError(
+            "PVGIS returned malformed JSON; the hourly irradiance series cannot be parsed."
+        ) from exc
 
-    hourly_records = payload.get("outputs", {}).get("hourly")
+    hourly_records = (
+        payload.get("outputs", {}).get("hourly") if isinstance(payload, dict) else None
+    )
     if not isinstance(hourly_records, list) or len(hourly_records) < HOURS_PER_YEAR:
-        raise ValueError(
-            "PVGIS response did not contain at least 8,760 hourly records in outputs.hourly."
+        raise PVGISUnavailableError(
+            "PVGIS response did not contain at least 8,760 hourly records in outputs.hourly. "
+            "The site may be outside PVGIS coverage or the service may be unavailable."
         )
 
     # Convert Watts -> kW and ensure exactly 8,760 hours (handles 8,784h leap years)
