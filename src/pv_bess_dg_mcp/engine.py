@@ -40,6 +40,34 @@ def present_value_factor(discount_rate: float, lifetime_years: int) -> float:
     return (1.0 - (1.0 + discount_rate) ** (-lifetime_years)) / discount_rate
 
 
+def bess_capacity_retention(
+    config: MicrogridInput,
+    annual_efc: float,
+    year: int,
+) -> float:
+    """Return the fraction of usable BESS capacity remaining at the end of ``year``.
+
+    Combines cycle aging (``bess_cycle_fade_per_efc`` times annual equivalent
+    full cycles) and calendar aging (``bess_calendar_fade_per_year``), floored
+    at ``bess_min_capacity_retention``. With both fade rates at their default
+    of zero, this returns 1.0 for every year.
+    """
+    per_year_cycle_fade = config.bess_cycle_fade_per_efc * max(0.0, annual_efc)
+    per_year_fade = min(1.0, per_year_cycle_fade + config.bess_calendar_fade_per_year)
+    return max(config.bess_min_capacity_retention, (1.0 - per_year_fade) ** year)
+
+
+def average_bess_capacity_retention(config: MicrogridInput, annual_efc: float) -> float:
+    """Compute mean usable-capacity fraction across the project lifetime."""
+    if config.bess_kwh <= 0.0:
+        return 1.0
+    total = sum(
+        bess_capacity_retention(config, annual_efc, yr)
+        for yr in range(1, config.project_lifetime_years + 1)
+    )
+    return total / config.project_lifetime_years
+
+
 def _build_profiles(config: MicrogridInput) -> tuple[list[float], list[float]]:
     if config.custom_load_kw is not None:
         load_profile = list(config.custom_load_kw)
@@ -244,7 +272,26 @@ def _compute_financials(
             rep_cost = bess_capex * config.bess_replacement_cost_fraction
             bess_replacement_npv += rep_cost / ((1.0 + config.discount_rate) ** year)
 
-    npv_total_cost = total_capex + annual_total_opex * pvf + bess_replacement_npv
+    # Battery degradation: model the lost storage service as an additional
+    # equivalent cost so that long-horizon LCOE/NPV reflect fading usable
+    # capacity. With both fade rates at default 0 this term is exactly 0.
+    annual_efc = (
+        float(dispatch["annual_bess_discharge_kwh"]) / config.bess_kwh
+        if config.bess_kwh > 0.0
+        else 0.0
+    )
+    avg_retention = average_bess_capacity_retention(config, annual_efc)
+    eol_retention = bess_capacity_retention(config, annual_efc, config.project_lifetime_years)
+    effective_bess_kwh = config.bess_kwh * avg_retention
+    bess_annual_savings = annual_diesel_cost + (
+        config.bess_kwh * config.bess_opex_usd_per_kwh_yr
+    )
+    degradation_annual_cost = bess_annual_savings * (1.0 - avg_retention)
+    degradation_npv = degradation_annual_cost * pvf
+
+    npv_total_cost = (
+        total_capex + annual_total_opex * pvf + bess_replacement_npv + degradation_npv
+    )
     annual_energy_served = max(
         1e-9,
         float(dispatch["annual_load_kwh"]) - float(dispatch["annual_unmet_load_kwh"]),
@@ -275,6 +322,9 @@ def _compute_financials(
         simple_payback_years=round(simple_payback, 2) if simple_payback is not None else None,
         lcoe_usd_per_kwh=round(lcoe, 5),
         baseline_lcoe_usd_per_kwh=round(baseline_lcoe, 5),
+        bess_capacity_retention_eol=round(eol_retention, 4),
+        bess_effective_capacity_kwh=round(effective_bess_kwh, 2),
+        bess_degradation_cost_npv_usd=round(degradation_npv, 2),
     )
 
 

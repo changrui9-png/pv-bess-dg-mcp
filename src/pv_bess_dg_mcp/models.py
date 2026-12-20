@@ -130,6 +130,30 @@ class MicrogridInput(BaseModel):
         le=2.0,
         description="Replacement cost as a fraction of initial BESS CAPEX.",
     )
+    bess_cycle_fade_per_efc: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=0.01,
+        description=(
+            "Fractional usable-capacity loss per equivalent full cycle (EFC). "
+            "E.g. 0.00015 = 0.015%/EFC for typical LFP. Default 0 disables cycle aging."
+        ),
+    )
+    bess_calendar_fade_per_year: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=0.10,
+        description=(
+            "Fractional usable-capacity loss per calendar year. "
+            "E.g. 0.02 = 2%/yr. Default 0 disables calendar aging."
+        ),
+    )
+    bess_min_capacity_retention: float = Field(
+        default=0.70,
+        ge=0.0,
+        le=1.0,
+        description="End-of-life usable-capacity floor for the degradation curve.",
+    )
     project_lifetime_years: int = Field(default=20, ge=1, le=50)
     discount_rate: float = Field(default=0.08, ge=0.0, le=0.5)
     co2_kg_per_l_diesel: float = Field(default=2.68, ge=0.0)
@@ -214,6 +238,9 @@ class FinancialSummary(BaseModel):
     simple_payback_years: float | None
     lcoe_usd_per_kwh: float
     baseline_lcoe_usd_per_kwh: float
+    bess_capacity_retention_eol: float = 1.0
+    bess_effective_capacity_kwh: float = 0.0
+    bess_degradation_cost_npv_usd: float = 0.0
 
 
 class MicrogridSimulationResult(BaseModel):
