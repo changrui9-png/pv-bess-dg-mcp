@@ -9,6 +9,7 @@ try:  # mcp 1.x
 except ImportError:  # mcp 2.x renamed FastMCP -> MCPServer with a compatible API
     from mcp.server.mcpserver import MCPServer as FastMCP
 
+from pv_bess_dg_mcp.brief import generate_feasibility_brief as _generate_feasibility_brief
 from pv_bess_dg_mcp.connectors import fetch_pvgis_hourly_pv
 from pv_bess_dg_mcp.engine import (
     compare_dispatch_strategies as _compare_dispatch_strategies,
@@ -135,6 +136,42 @@ def compare_dispatch_strategies(
             "cycle_charging": {"config": {"custom_load_kw", "custom_pv_per_kwp"}},
         },
     )
+
+
+@mcp.tool()
+def generate_feasibility_brief(
+    pv_kwp: float,
+    bess_kwh: float,
+    dg_rated_kw: float,
+    load_avg_kw: float,
+    output_format: str = "markdown",
+    diesel_price_usd_per_l: float = 0.90,
+    psh_kwh_m2_day: float = 5.5,
+    pv_performance_ratio: float = 0.80,
+    load_archetype: str = "industrial_camp",
+    dispatch_strategy: str = "load_following",
+    project_lifetime_years: int = 20,
+    discount_rate: float = 0.08,
+) -> str | dict[str, Any]:
+    """Generate a structured Markdown or JSON engineering feasibility brief for a
+    proposed off-grid microgrid, with a diesel-only vs. hybrid comparison table
+    covering capacity, fuel savings, CO2 reduction, LCOE, payback, and NPV.
+    """
+    cfg = MicrogridInput(
+        pv_kwp=pv_kwp,
+        bess_kwh=bess_kwh,
+        dg_rated_kw=dg_rated_kw,
+        load_avg_kw=load_avg_kw,
+        diesel_price_usd_per_l=diesel_price_usd_per_l,
+        psh_kwh_m2_day=psh_kwh_m2_day,
+        pv_performance_ratio=pv_performance_ratio,
+        load_archetype=LoadArchetype(load_archetype),
+        dispatch_strategy=DispatchStrategy(dispatch_strategy),
+        project_lifetime_years=project_lifetime_years,
+        discount_rate=discount_rate,
+    )
+    result = _simulate_microgrid(cfg)
+    return _generate_feasibility_brief(result, output_format=output_format)
 
 
 @mcp.tool()
