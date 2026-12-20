@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pv-bess-dg-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "8,760-hour off-grid Solar PV + BESS + Diesel Generator microgrid simulator, sizing optimizer, CLI, and Model Context Protocol (MCP) server."
 readme = "README.md"
 license = { text = "MIT" }

@@ -1,6 +1,8 @@
 # `pv-bess-dg-mcp`
 
 [![CI](https://github.com/changrui9-png/pv-bess-dg-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/changrui9-png/pv-bess-dg-mcp/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/pv-bess-dg-mcp.svg)](https://pypi.org/project/pv-bess-dg-mcp/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/pv-bess-dg-mcp.svg)](https://pypi.org/project/pv-bess-dg-mcp/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![MCP Server](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-purple.svg)](https://modelcontextprotocol.io/)
@@ -17,7 +19,9 @@ An open-source Python library, CLI, and **Model Context Protocol (MCP) Server** 
 - **Capacity Sizing Optimizer**: Grid search over PV ($\text{kWp}$) and BESS ($\text{kWh}$) capacities to minimize LCOE.
 - **Parallel Multi-Genset Staging**: Evaluates multi-unit identical genset staging vs. a single oversized generator under partial-load operation.
 - **EU JRC PVGIS Connector & CSV Loader**: Zero-API-key hourly PV yield retrieval via PVGIS v5.2 `seriescalc` plus local 8,760-row CSV load profile parsing.
-- **FastMCP Server**: Exposes 5 ready-to-use MCP tools for Claude Desktop, Cursor, and other MCP-compatible AI clients.
+- **Battery Degradation Modeling**: Optional LFP cycle-based (per-EFC) and calendar capacity fade curves feeding long-horizon LCOE/NPV accuracy.
+- **Exportable Feasibility Brief**: One-call structured Markdown/JSON engineering brief with diesel-only vs. hybrid comparison tables for proposals.
+- **FastMCP Server**: Exposes 6 ready-to-use MCP tools for Claude Desktop, Cursor, and other MCP-compatible AI clients.
 
 ---
 
@@ -69,6 +73,7 @@ Add the following entry to your `claude_desktop_config.json` or Cursor `.cursor/
 3. `compare_dispatch_strategies` — Compare `load_following` vs. `cycle_charging` on LCOE, fuel consumption, and DG load factor.
 4. `estimate_site_solar_yield` — Fetch 8,760-hour site-specific solar PV output from EU JRC PVGIS (no API key required).
 5. `evaluate_parallel_genset_staging` — Quantify diesel fuel and cost savings from staging multiple smaller parallel gensets vs. one large genset.
+6. `generate_feasibility_brief` — Export a structured Markdown or JSON engineering feasibility brief with a diesel-only vs. hybrid comparison table (capacity, fuel savings, CO2 reduction, LCOE, payback, NPV).
 
 ---
 
