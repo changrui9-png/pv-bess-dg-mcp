@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from enum import Enum
 
 from pydantic import BaseModel, Field, model_validator
@@ -175,6 +176,23 @@ class MicrogridInput(BaseModel):
                 f"bess_soc_max ({self.bess_soc_max}) must be strictly greater than "
                 f"bess_soc_min ({self.bess_soc_min})."
             )
+        for name in (
+            "pv_kwp",
+            "bess_kwh",
+            "dg_rated_kw",
+            "load_avg_kw",
+            "psh_kwh_m2_day",
+            "diesel_price_usd_per_l",
+        ):
+            value = getattr(self, name)
+            if not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite number, got {value}.")
+        for name, values in (
+            ("custom_load_kw", self.custom_load_kw),
+            ("custom_pv_per_kwp", self.custom_pv_per_kwp),
+        ):
+            if values is not None and any(not math.isfinite(v) for v in values):
+                raise ValueError(f"{name} contains non-finite values (NaN or infinity).")
         if self.custom_load_kw is not None and len(self.custom_load_kw) != HOURS_PER_YEAR:
             raise ValueError(
                 f"custom_load_kw must have exactly {HOURS_PER_YEAR} entries, "
