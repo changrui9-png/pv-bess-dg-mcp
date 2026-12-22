@@ -18,8 +18,16 @@ points from field experience. They are the basis for the next round of modelling
 3. **BESS container HVAC and mid-life augmentation.** In hot climates the battery-container HVAC is a material
    parasitic load that should sit in the plant energy balance, and operators tend to add capacity mid-life rather
    than wait for a single replacement year. Tracked in
-   [#14](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/14) and
+   [#17](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/17) (HVAC plus ambient/altitude derating,
+   superseding [#14](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/14)) and
    [#15](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/15).
+
+### Feedback from modelling reviewers (Dec 2026)
+
+- **Year-by-year degradation re-dispatch.** A lifetime-average retention factor smooths over step-like increases
+  in genset hours and starts as usable battery capacity falls. Reviewers asked for annual dispatch with per-year
+  genset hours/starts, a sensitivity band, and a clear split between fade-driven O&M/fuel cost and mid-life
+  augmentation CAPEX. Tracked in [#18](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/18).
 4. **Delivered fuel cost is the biggest economic risk.** Rainy-season access, storage losses and delivered price
    risk often move payback more than a small change in the Willans slope. Flat-price limitation is tracked in
    [#10](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/10).
@@ -29,8 +37,9 @@ points from field experience. They are the basis for the next round of modelling
 | Area | Current behaviour | Issue |
 | --- | --- | --- |
 | Multi-genset dispatch | Single generator with a 30% minimum-load floor; staging is only compared offline via `evaluate_parallel_genset_staging` | [#13](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/13) |
-| BESS auxiliary load | Round-trip efficiency and optional fade only; no HVAC / thermal parasitic term | [#14](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/14) |
+| BESS auxiliary load / derating | Round-trip efficiency and optional fade only; no HVAC / thermal parasitic term or ambient/altitude derating | [#17](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/17) (supersedes [#14](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/14)) |
 | Mid-life capacity | One replacement schedule plus a lifetime average retention penalty; no staged augmentation | [#15](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/15) |
+| Year-by-year degradation | Single average retention factor; no annual re-dispatch, genset hours/starts trend or sensitivity band | [#18](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/18) |
 | Fuel price | Flat $/L over the project lifetime | [#10](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/10) |
 | Solar resource | PVGIS hourly yield only | [#9](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/9) |
 
