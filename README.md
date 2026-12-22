@@ -193,6 +193,23 @@ See [docs/benchmarks.md](docs/benchmarks.md) for detailed validation cases acros
 
 ---
 
+## Limitations & Roadmap
+
+This is a screening tool for early-stage feasibility, not a bankable design tool. Known gaps are collected in
+[docs/roadmap.md](docs/roadmap.md) and tracked as open issues:
+
+- Discrete multi-genset commitment with spinning reserve (typical N+1 camp practice) — [#13](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/13)
+- BESS container HVAC / thermal parasitic load in the energy balance — [#14](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/14)
+- Mid-life BESS augmentation schedule — [#15](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/15)
+- Multi-year diesel price escalation and sensitivity sweep — [#10](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/10)
+- Hourly irradiance fallback when PVGIS coverage is unavailable — [#9](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/9)
+
+Load and PV shapes are synthetic archetypes unless you feed measured CSV load data and PVGIS hourly yield; the
+Willans line is linear; degradation is a lifetime-average retention penalty rather than a year-by-year re-dispatch.
+See the roadmap for the full list and how to contribute data or PRs.
+
+---
+
 ## License
 
 MIT License © 2026 [changrui9-png](https://github.com/changrui9-png)
