@@ -199,8 +199,9 @@ This is a screening tool for early-stage feasibility, not a bankable design tool
 [docs/roadmap.md](docs/roadmap.md) and tracked as open issues:
 
 - Discrete multi-genset commitment with spinning reserve (typical N+1 camp practice) — [#13](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/13)
-- BESS container HVAC / thermal parasitic load in the energy balance — [#14](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/14)
+- BESS enclosure HVAC parasitic load and ambient/altitude derating — [#17](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/17) (supersedes [#14](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/14))
 - Mid-life BESS augmentation schedule — [#15](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/15)
+- Year-by-year degradation simulation and sensitivity band — [#18](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/18)
 - Multi-year diesel price escalation and sensitivity sweep — [#10](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/10)
 - Hourly irradiance fallback when PVGIS coverage is unavailable — [#9](https://github.com/changrui9-png/pv-bess-dg-mcp/issues/9)
 
