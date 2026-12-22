@@ -1,0 +1,60 @@
+name: Publish to MCP Registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Wait for PyPI release to be available
+        run: |
+          VERSION=$(jq -r '.version' server.json)
+          for i in $(seq 1 30); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' \
+              "https://pypi.org/pypi/pv-bess-dg-mcp/${VERSION}/json")
+            if [ "$CODE" = "200" ]; then
+              echo "PyPI pv-bess-dg-mcp ${VERSION} is live"
+              exit 0
+            fi
+            echo "waiting for PyPI ${VERSION} (HTTP ${CODE}), attempt ${i}/30"
+            sleep 10
+          done
+          echo "PyPI ${VERSION} did not appear in time" >&2
+          exit 1
+
+      - name: Install mcp-publisher
+        run: |
+          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Validate server.json
+        run: ./mcp-publisher validate
+
+      - name: Publish server to MCP Registry
+        run: ./mcp-publisher publish
+
+      - name: Verify registry entry
+        run: |
+          VERSION=$(jq -r '.version' server.json)
+          for i in $(seq 1 12); do
+            if curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.changrui9-png/pv-bess-dg-mcp" \
+              | jq -e --arg v "$VERSION" '.servers[]? | select(.server.name == "io.github.changrui9-png/pv-bess-dg-mcp" and .server.version == $v)' >/dev/null; then
+              echo "Registry entry ${VERSION} is live"
+              exit 0
+            fi
+            echo "waiting for registry entry ${VERSION}, attempt ${i}/12"
+            sleep 5
+          done
+          echo "Registry entry not visible yet" >&2
+          exit 1

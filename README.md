@@ -1,5 +1,7 @@
 # `pv-bess-dg-mcp`
 
+<!-- mcp-name: io.github.changrui9-png/pv-bess-dg-mcp -->
+
 [![CI](https://github.com/changrui9-png/pv-bess-dg-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/changrui9-png/pv-bess-dg-mcp/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/pv-bess-dg-mcp.svg)](https://pypi.org/project/pv-bess-dg-mcp/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/pv-bess-dg-mcp.svg)](https://pypi.org/project/pv-bess-dg-mcp/)
