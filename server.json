@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.changrui9-png/pv-bess-dg-mcp",
+  "title": "pv-bess-dg-mcp",
+  "description": "8,760-hour off-grid PV + BESS + diesel microgrid simulator with LCOE and feasibility briefs",
+  "version": "0.2.2",
+  "repository": {
+    "url": "https://github.com/changrui9-png/pv-bess-dg-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "pv-bess-dg-mcp",
+      "version": "0.2.2",
+      "runtimeHint": "uvx",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve",
+          "valueHint": "command"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

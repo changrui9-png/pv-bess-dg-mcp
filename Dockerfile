@@ -9,4 +9,6 @@ COPY . /app
 
 RUN pip install --no-cache-dir .
 
+LABEL io.modelcontextprotocol.server.name="io.github.changrui9-png/pv-bess-dg-mcp"
+
 CMD ["pv-bess-dg-mcp", "serve"]
