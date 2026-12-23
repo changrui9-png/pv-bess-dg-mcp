@@ -214,3 +214,5 @@ See the roadmap for the full list and how to contribute data or PRs.
 ## License
 
 MIT License © 2026 [changrui9-png](https://github.com/changrui9-png)
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/changrui9-png-pv-bess-dg-mcp-dtue2g?v=a46911e6ff1ef492f0501645e64048af)](https://m8ven.ai/mcp/changrui9-png-pv-bess-dg-mcp-dtue2g?s=readme)
