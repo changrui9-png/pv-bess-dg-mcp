@@ -214,3 +214,5 @@ See the roadmap for the full list and how to contribute data or PRs.
 ## License
 
 MIT License © 2026 [changrui9-png](https://github.com/changrui9-png)
+
+<a href="https://serverdex.io"><img src="https://serverdex.io/brand/badge.svg" alt="Listed on Serverdex" width="123" height="40" loading="lazy"></a>
